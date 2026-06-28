@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zuzenaren Ekuazioa - Ariketa Interaktiboak</title>
+    
+    <!-- MathJax Konfigurazioa: Frakzio garbiak eta ikurrik gabe -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                renderActions: {
+                    findScript: [10, function (doc) {
+                        for (const node of doc.getScripts()) {
+                            if (node.type === 'math/tex') {
+                                const text = node.textContent;
+                                node.textContent = text.replace(/\\frac/g, '\\dfrac');
+                            }
+                        }
+                    }, '']
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent-red: #e74c3c;
+            --bg: #f4f7f6;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            flex-grow: 1;
+        }
+
+        h1 { text-align: center; color: var(--primary); }
+
+        /* Nabigazio Tab-ak */
+        .tabs {
+            display: flex;
+            justify-content: space-around;
+            background: #eee;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: bold;
+            color: #7f8c8d;
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--secondary);
+            border-bottom: 3px solid var(--secondary);
+        }
+
+        /* Eduki atalak */
+        .content { display: none; }
+        .content.active { display: block; }
+
+        .theory-box {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .graph-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        canvas {
+            background: white;
+            border: 2px solid #333;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .formula-box {
+            font-size: 1.3rem;
+            margin: 15px 0;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        /* Botoiak */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: opacity 0.2s;
+            margin: 5px;
+        }
+
+        .btn-blue { background-color: var(--secondary); }
+        .btn-red { background-color: var(--accent-red); }
+        .btn-green { background-color: #27ae60; }
+        .btn:hover { opacity: 0.8; }
+
+        .exercise-area {
+            border: 2px dashed var(--accent-red);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            background: #fff9f9;
+        }
+
+        .solution-step {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: #e9f7ef;
+            border-radius: 6px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.9rem;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Zuzenaren Ekuazioa: $y = mx + n$</h1>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab(0)">malda - kontzeptua</button>
+        <button class="tab-btn" onclick="switchTab(1)">ordenatua jatorrian - kontzeptua</button>
+        <button class="tab-btn" onclick="switchTab(2)">ekuazioa bi puntuen bidez</button>
+    </div>
+
+    <!-- 1. MALDA -->
+    <div id="tab0" class="content active">
+        <div class="theory-box">
+            <h3>Zer da Malda ($m$)?</h3>
+            <p>Maldak zuzenaren <b>inklinazioa</b> adierazten du. $x$ unitate bat eskuinerantz mugitzean, zuzena zenbat igotzen edo jaisten den esaten digu.</p>
+            <ul>
+                <li><b>Malda positiboa ($m > 0$):</b> Zuzena gorantz doa.</li>
+                <li><b>Malda negatiboa ($m < 0$):</b> Zuzena beherantz doa.</li>
+                <li><b>Malda nulua ($m = 0$):</b> Zuzena horizontala da.</li>
+            </ul>
+            <p>Bi puntu $A(x_1, y_1)$ eta $B(x_2, y_2)$ emanda, formula hau da:</p>
+            $$\dfrac{y_2 - y_1}{x_2 - x_1}$$
+        </div>
+        
+        <div class="graph-container">
+            <canvas id="canvasMalda" width="400" height="400"></canvas>
+            <div id="infoMalda" class="formula-box"></div>
+            <button class="btn btn-blue" onclick="initTheoryMalda()">Aldatu zuzena (ausaz)</button>
+        </div>
+
+        <div class="exercise-area">
+            <button class="btn btn-red" onclick="generateExMalda()">Ariketa praktikoa</button>
+            <div id="enunMalda"></div>
+            <div id="solMalda" class="solution-step"></div>
+        </div>
+    </div>
+
+    <!-- 2. ORDENATUA -->
+    <div id="tab1" class="content">
+        <div class="theory-box">
+            <h3>Ordenatua jatorrian ($n$)</h3>
+            <p>Zuzenak <b>Y ardatza</b> mozten duen puntua da. Grafikoki, $(0, n)$ puntuan gertatzen da. Balio honek zuzenaren altuera adierazten du $x=0$ denean.</p>
+            <p>Ekuazioa $y = mx + n$ bada, $n$ kalkulatzeko puntua ordezkatzen dugu:</p>
+            $$n = y - m \cdot x$$
+        </div>
+
+        <div class="graph-container">
+            <canvas id="canvasOrd" width="400" height="400"></canvas>
+            <div id="infoOrd" class="formula-box"></div>
+            <button class="btn btn-blue" onclick="initTheoryOrd()">Aldatu zuzena (ausaz)</button>
+        </div>
+
+        <div class="exercise-area">
+            <button class="btn btn-red" onclick="generateExOrd()">Ariketa praktikoa</button>
+            <div id="enunOrd"></div>
+            <div id="solOrd" class="solution-step"></div>
+        </div>
+    </div>
+
+    <!-- 3. BI PUNTU -->
+    <div id="tab2" class="content">
+        <div class="theory-box">
+            <h3>Ekuazioa bi puntu emanda</h3>
+            <p>Zuzenaren ekuazioa lortzeko $A(x_1, y_1)$ eta $B(x_2, y_2)$ puntuetatik pasatzen bada:</p>
+            <ol>
+                <li>Kalkulatu malda ($m$) formula erabiliz.</li>
+                <li>Ordezkatu $m$ eta puntu bat ($A$ adibidez) $y = mx + n$ ekuazioan $n$ kalkulatzeko.</li>
+            </ol>
+        </div>
+
+        <div class="graph-container">
+            <canvas id="canvasBi" width="400" height="400"></canvas>
+            <div id="infoBi" class="formula-box"></div>
+        </div>
+
+        <div class="exercise-area">
+            <button class="btn btn-red" onclick="generateExBi()">Ariketa praktikoa</button>
+            <div id="enunBi"></div>
+            <div id="solBi" class="solution-step"></div>
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    a.arriba@irakasle.eus-ek egindakoa
+</footer>
+
+<script>
+    const step = 25; // Rejillaren tamaina
+    const mid = 200; // Erdigunea (0,0)
+
+    function switchTab(index) {
+        document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === index));
+        document.querySelectorAll('.content').forEach((c, i) => c.classList.toggle('active', i === index));
+        if(index === 0) initTheoryMalda();
+        if(index === 1) initTheoryOrd();
+        if(index === 2) initTheoryBi();
+    }
+
+    function drawGrid(ctx) {
+        ctx.clearRect(0, 0, 400, 400);
+        ctx.strokeStyle = "#e0e0e0";
+        ctx.lineWidth = 1;
+
+        // Rejilla lerrokatua
+        for(let i = 0; i <= 400; i += step) {
+            ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 400); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(400, i); ctx.stroke();
+        }
+
+        // Ardatzak (rejillarekin bat eginez)
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(mid, 0); ctx.lineTo(mid, 400); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(400, mid); ctx.stroke();
+    }
+
+    function drawLine(ctx, m, n, color = "#3498db") {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        let x1 = -8, x2 = 8;
+        let y1 = m * x1 + n;
+        let y2 = m * x2 + n;
+        ctx.moveTo(mid + x1 * step, mid - y1 * step);
+        ctx.lineTo(mid + x2 * step, mid - y2 * step);
+        ctx.stroke();
+    }
+
+    // --- TEORIA 1: MALDA ---
+    function initTheoryMalda() {
+        const ctx = document.getElementById('canvasMalda').getContext('2d');
+        drawGrid(ctx);
+        const m = (Math.floor(Math.random() * 7) - 3); // -3 eta 3 artean
+        drawLine(ctx, m, 0);
+        document.getElementById('infoMalda').innerHTML = `Ekuazioa: $y = ${m}x$ <br> Malda ($m$): $${m}$`;
+        MathJax.typeset();
+    }
+
+    function generateExMalda() {
+        const x1 = 1, y1 = Math.floor(Math.random() * 4);
+        const m = (Math.floor(Math.random() * 5) - 2) || 1;
+        const x2 = 3, y2 = m * (x2 - x1) + y1;
+        
+        document.getElementById('enunMalda').innerHTML = `<p>Kalkulatu zuzenaren malda puntu hauetatik pasatzen bada: $A(${x1}, ${y1})$ eta $B(${x2}, ${y2})$.</p>
+        <button class="btn btn-green" onclick="showSolution('solMalda')">Ebazpena Ikusi</button>`;
+        
+        document.getElementById('solMalda').innerHTML = `
+            <p><b>Prozesua:</b> $m = \\dfrac{${y2} - ${y1}}{${x2} - ${x1}} = \\dfrac{${y2-y1}}{${x2-x1}} = ${m}$</p>
+            <canvas id="canvasExMalda" width="200" height="200" style="width:200px; height:200px"></canvas>`;
+        document.getElementById('solMalda').style.display = 'none';
+        MathJax.typeset();
+        
+        setTimeout(() => {
+            const ctx = document.getElementById('canvasExMalda').getContext('2d');
+            drawExGrid(ctx, 100, 12);
+            drawLineEx(ctx, m, y1 - m*x1, 100, 12);
+        }, 100);
+    }
+
+    // --- TEORIA 2: ORDENATUA ---
+    function initTheoryOrd() {
+        const ctx = document.getElementById('canvasOrd').getContext('2d');
+        drawGrid(ctx);
+        const m = (Math.floor(Math.random() * 3) + 1) * (Math.random() > 0.5 ? 1 : -1);
+        const n = (Math.floor(Math.random() * 7) - 3);
+        drawLine(ctx, m, n, "#e67e22");
+        document.getElementById('infoOrd').innerHTML = `Ekuazioa: $y = ${m}x ${n >= 0 ? '+' : ''} ${n}$ <br> Ordenatua ($n$): $${n}$`;
+        MathJax.typeset();
+    }
+
+    function generateExOrd() {
+        const m = Math.floor(Math.random() * 3) + 1;
+        const n = Math.floor(Math.random() * 5) - 2;
+        document.getElementById('enunOrd').innerHTML = `<p>Zuzen baten ekuazioa $y = ${m}x + n$ da. Jakinda $P(1, ${m+n})$ puntutik pasatzen dela, kalkulatu <b>n</b>.</p>
+        <button class="btn btn-green" onclick="showSolution('solOrd')">Ebazpena Ikusi</button>`;
+        
+        document.getElementById('solOrd').innerHTML = `
+            <p><b>Prozesua:</b> Puntua ekuazioan ordezkatu: <br>
+            $${m+n} = ${m} \\cdot (1) + n$ <br>
+            $n = ${m+n} - ${m} = ${n}$</p>
+            <canvas id="canvasExOrd" width="200" height="200" style="width:200px; height:200px"></canvas>`;
+        document.getElementById('solOrd').style.display = 'none';
+        MathJax.typeset();
+
+        setTimeout(() => {
+            const ctx = document.getElementById('canvasExOrd').getContext('2d');
+            drawExGrid(ctx, 100, 12);
+            drawLineEx(ctx, m, n, 100, 12);
+        }, 100);
+    }
+
+    // --- TEORIA 3: BI PUNTU ---
+    function initTheoryBi() {
+        const ctx = document.getElementById('canvasBi').getContext('2d');
+        drawGrid(ctx);
+        const x1 = -2, y1 = 1, x2 = 2, y2 = 3;
+        drawLine(ctx, 0.5, 2, "#9b59b6");
+        // Puntuak marraztu
+        ctx.fillStyle = "red";
+        ctx.beginPath(); ctx.arc(mid + x1*step, mid - y1*step, 5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mid + x2*step, mid - y2*step, 5, 0, Math.PI*2); ctx.fill();
+        document.getElementById('infoBi').innerHTML = `Puntuak: $A(-2, 1)$ eta $B(2, 3)$ <br> Ekuazioa: $y = 0.5x + 2$`;
+        MathJax.typeset();
+    }
+
+    function generateExBi() {
+        const x1 = -1, y1 = Math.floor(Math.random() * 3);
+        const m = 1, n = Math.floor(Math.random() * 3) - 1;
+        const x2 = 2, y2 = m * x2 + n;
+        
+        document.getElementById('enunBi').innerHTML = `<p>Bilatu $A(${x1}, ${y1})$ eta $B(${x2}, ${y2})$ puntuetatik pasatzen den zuzenaren ekuazioa.</p>
+        <button class="btn btn-green" onclick="showSolution('solBi')">Ebazpena Ikusi</button>`;
+        
+        document.getElementById('solBi').innerHTML = `
+            <p><b>1. Malda:</b> $m = \\dfrac{${y2} - ${y1}}{${x2} - (${x1})} = ${m}$</p>
+            <p><b>2. Ordenatua:</b> $${y1} = ${m} \\cdot (${x1}) + n \\Rightarrow n = ${y1 - m*x1}$</p>
+            <p><b>Emaitza:</b> $y = ${m === 1 ? '' : m}x ${y1-m*x1 >= 0 ? '+' : ''} ${y1-m*x1}$</p>`;
+        document.getElementById('solBi').style.display = 'none';
+        MathJax.typeset();
+    }
+
+    // Laguntzaileak ariketa grafikoetarako
+    function showSolution(id) { document.getElementById(id).style.display = 'block'; }
+
+    function drawExGrid(ctx, c, s) {
+        ctx.clearRect(0,0,200,200);
+        ctx.strokeStyle = "#eee";
+        for(let i=0; i<=200; i+=s) {
+            ctx.beginPath(); ctx.moveTo(i,0); ctx.lineTo(i,200); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(200,i); ctx.stroke();
+        }
+        ctx.strokeStyle = "#333";
+        ctx.beginPath(); ctx.moveTo(c,0); ctx.lineTo(c,200); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0,c); ctx.lineTo(200,c); ctx.stroke();
+    }
+
+    function drawLineEx(ctx, m, n, c, s) {
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let x1 = -5, x2 = 5;
+        ctx.moveTo(c + x1*s, c - (m*x1 + n)*s);
+        ctx.lineTo(c + x2*s, c - (m*x2 + n)*s);
+        ctx.stroke();
+    }
+
+    // Hasieratu lehen orria
+    window.onload = initTheoryMalda;
+</script>
+
+</body>
+</html>
